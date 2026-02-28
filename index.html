@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>StudyBot AI — NEET & JEE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:system-ui;background:#111;color:#eee;margin:0}
+#app{max-width:800px;margin:auto;padding:20px}
+input,button{padding:10px;font-size:16px}
+button{cursor:pointer}
+.msg{margin:12px 0}
+.user{color:#93c5fd}
+.bot{color:#6ee7b7}
+</style>
+</head>
+
+<body>
+<div id="app">
+  <h2>📚 StudyBot AI</h2>
+
+  <input id="input" placeholder="Paste YouTube link or topic" style="width:100%">
+  <br><br>
+
+  <button onclick="generate()">Generate Notes</button>
+  <button onclick="downloadPDF()">Export PDF</button>
+
+  <div id="chat"></div>
+</div>
+
+<script>
+let lastAI = "";
+
+function add(role,text){
+  const d=document.createElement("div");
+  d.className="msg "+role;
+  d.innerText=text;
+  document.getElementById("chat").appendChild(d);
+}
+
+async function generate(){
+  const input=document.getElementById("input").value.trim();
+  if(!input) return;
+
+  add("user",input);
+
+  let prompt=input;
+
+  if(input.includes("youtube.com") || input.includes("youtu.be")){
+    const t=await fetch("http://localhost:3000/api/youtube-transcript",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({url:input})
+    });
+    const d=await t.json();
+    prompt="Generate NEET/JEE notes from this transcript:\n"+d.transcript;
+  }
+
+  const r=await fetch("http://localhost:3000/api/generate",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt})
+  });
+
+  const a=await r.json();
+  lastAI=a.text;
+  add("bot",a.text);
+}
+
+async function downloadPDF(){
+  if(!lastAI){alert("No notes");return;}
+  const r=await fetch("http://localhost:3000/api/pdf",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({title:"Study Notes",content:lastAI})
+  });
+  const b=await r.blob();
+  const u=URL.createObjectURL(b);
+  const a=document.createElement("a");
+  a.href=u;a.download="notes.pdf";a.click();
+  URL.revokeObjectURL(u);
+}
+</script>
+</body>
+</html>

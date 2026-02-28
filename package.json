@@ -1,0 +1,17 @@
+{
+  "name": "studybot-backend",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "node-fetch": "^3.3.2",
+    "pdfkit": "^0.15.0",
+    "uuid": "^9.0.1",
+    "youtube-transcript": "^1.1.0",
+    "dotenv": "^16.4.5"
+  }
+}
